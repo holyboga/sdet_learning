@@ -1,0 +1,4 @@
+email,first_name,last_name,role
+qa.seed.001@example.test,Seed,User001,member
+qa.seed.002@example.test,Seed,User002,member
+qa.seed.003@example.test,Seed,User003,viewer

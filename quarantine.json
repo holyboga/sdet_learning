@@ -1,0 +1,7 @@
+[
+  {
+    "match": "tests/test_example_flaky.py::test_known_flaky_case",
+    "reason": "Example: failed twice in CI, waiting for product logs investigation",
+    "ticket": "QA-000"
+  }
+]

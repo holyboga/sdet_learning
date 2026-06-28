@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sdet_test
+      POSTGRES_USER: sdet
+      POSTGRES_PASSWORD: sdet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdet -d sdet_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  queue:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    environment:
+      SDET_BASE_URL: ${SDET_BASE_URL:-}
+      SDET_AUTH_TOKEN: ${SDET_AUTH_TOKEN:-}
+      SDET_SCENARIO_ENDPOINT: ${SDET_SCENARIO_ENDPOINT:-}
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      queue:
+        condition: service_healthy

@@ -1,0 +1,38 @@
+stages:
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+smoke:
+  stage: test
+  image: python:3.13-slim
+  script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+    - python -m pytest -m smoke tests --reruns 2 --reruns-delay 1 --rerun-show-tracebacks --junitxml=reports/junit-smoke.xml
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    reports:
+      junit: reports/junit-smoke.xml
+
+regression:
+  stage: test
+  image: python:3.13-slim
+  when: manual
+  script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+    - python -m pytest tests --reruns 2 --reruns-delay 1 --rerun-show-tracebacks --junitxml=reports/junit-regression.xml
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    reports:
+      junit: reports/junit-regression.xml
